@@ -9,7 +9,7 @@ A small 3D engine in C, built on raycasting, in the spirit of Wolfenstein 3D. It
 - Parses and validates `.cub` maps: four wall textures, floor and ceiling colors, map grid
 - Raycasting renderer using DDA, one textured column per screen pixel
 - A different texture for each wall orientation (north, south, east, west)
-- Doors (`2` in the map) that slide open and closed with an animation
+- Doors (`D` in the map) that slide open and closed with an animation
 - Wall collision, mouse look, minimap in the corner
 - Every invalid input prints a message on stderr and exits with code 1
 
@@ -73,7 +73,7 @@ C 218,234,235
 | `F` / `C` | Floor and ceiling color, as `R,G,B` between 0 and 255 |
 | `1` | Wall |
 | `0` | Empty floor |
-| `2` | Door |
+| `D` | Door |
 | `N` `S` `E` `W` | Player start position and facing direction, exactly one per map |
 
 What the parser rejects:
@@ -83,7 +83,7 @@ What the parser rejects:
 - a map that is not closed: the parser floods the map from the player position and fails on any open edge
 - no player, more than one player, or a player on the map border
 - a map smaller than 3 by 3
-- anything other than a blank line or whitespace after the map ends
+- any line of content after the map ends (trailing blank lines are fine)
 
 ## Project structure
 
@@ -98,8 +98,7 @@ cub3D
 │   ├── doors               door lookup and opening animation
 │   └── events              key, mouse and loop hooks
 ├── lib/libft               string and memory helpers used everywhere
-├── maps/good               17 maps from the 42 test set
-├── maps/bad                30 maps that must be refused, one per error case
+├── maps/good               17 maps from the 42 test set├── maps/bad                30 maps that must be refused, one per error case
 └── textures                39 xpm textures
 ```
 
@@ -117,7 +116,8 @@ The minimap is drawn over the 3D view at 0.2 scale in the top left corner: walls
 
 ## Known limitations
 
-- The parser refuses a blank line after the map grid. Five of the maps in `maps/good` (`creepy`, `dungeon`, `library`, `matrix`, `sad_face`) end with such a blank line and are therefore rejected. `maps/good/test_map_hole.cub` is refused as well, on purpose: it has a hole in a wall.
+- The parser refuses a blank line inside the map grid: a blank line ends the map, and any content after it is an error.
+- `maps/good/test_map_hole.cub` is refused on purpose: it has a hole in a wall.
 - There is no distance shading: walls keep their full texture brightness at any distance.
 - The window size is fixed at 1280x720.
 

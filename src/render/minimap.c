@@ -48,7 +48,7 @@ static void	draw_minimap_tile(t_data *cub3d, char c, t_point pos, int size)
 		return ;
 	if (c == '1')
 		draw_tile_minimap(cub3d, pos, size, COLOR_WALL);
-	else if (c == '2')
+	else if (c == 'D')
 		draw_tile_minimap(cub3d, pos, size, COLOR_DOOR);
 	else if (c == '0' || c == 'N' || c == 'S' || c == 'E' || c == 'W')
 		draw_tile_minimap(cub3d, pos, size, COLOR_FLOOR);

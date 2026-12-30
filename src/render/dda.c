@@ -34,7 +34,7 @@ static int	dda_hit_check(t_data *cub3d, t_ray *ray)
 	cell = cub3d->map.grid[ray->map_y][ray->map_x];
 	if (cell == '1')
 		return (1);
-	if (cell == '2')
+	if (cell == 'D')
 	{
 		door = find_door(&cub3d->map, ray->map_x, ray->map_y);
 		if (!door || door->openness < 1.0)
