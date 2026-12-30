@@ -28,12 +28,20 @@ static int	handle_before_map(char *line, char *trimmed,
 	return (0);
 }
 
-static int	handle_map(char *line, char *trimmed, t_data *cub3d)
+static int	handle_map(char *line, char *trimmed, t_data *cub3d,
+						bool *map_ended)
 {
+	if (*map_ended)
+	{
+		if (is_empty_line(trimmed))
+			return (0);
+		ft_putendl_fd("Invalid line after map", 2);
+		return (1);
+	}
 	if (is_empty_line(trimmed))
 	{
-		ft_putendl_fd("Invalid empty line inside/after map", 2);
-		return (1);
+		*map_ended = true;
+		return (0);
 	}
 	if (process_map_line(cub3d, line))
 		return (1);
@@ -44,7 +52,9 @@ static int	parse_lines(int fd, t_data *cub3d, bool *map_started)
 {
 	char	*line;
 	char	*trimmed;
+	bool	map_ended;
 
+	map_ended = false;
 	line = next_raw_line(fd);
 	while (line)
 	{
@@ -58,7 +68,7 @@ static int	parse_lines(int fd, t_data *cub3d, bool *map_started)
 		}
 		else
 		{
-			if (handle_map(line, trimmed, cub3d))
+			if (handle_map(line, trimmed, cub3d, &map_ended))
 				return (free(trimmed), free(line), 1);
 		}
 		free(trimmed);
