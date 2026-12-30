@@ -79,6 +79,7 @@ C 218,234,235
 What the parser rejects:
 
 - a missing or unreadable texture, or a texture that is not `.xpm`
+- a texture path that is absolute or contains `..`, so a map cannot point outside the project
 - a color that is missing, malformed, or outside 0 to 255
 - a map that is not closed: the parser floods the map from the player position and fails on any open edge
 - no player, more than one player, or a player on the map border
@@ -112,13 +113,12 @@ The minimap is drawn over the 3D view at 0.2 scale in the top left corner: walls
 
 ## Tests
 
-`maps/bad` holds one file per rejected case: missing or invalid texture, texture that is not xpm, duplicated texture, missing or invalid color, no player, several players, player on the border, wall hole on each side, empty map, wrong file extension, forbidden characters, and so on. Each one is meant to be refused with `Error` on stderr.
+`maps/bad` holds one file per rejected case: missing or invalid texture, texture that is not xpm, duplicated texture, missing or invalid color, no player, several players, player on the border, wall hole on each side, empty map, wrong file extension, forbidden characters, and so on. Each of them exits with `Error` on stderr.
 
 ## Known limitations
 
 - The parser refuses a blank line inside the map grid: a blank line ends the map, and any content after it is an error.
 - `maps/good/test_map_hole.cub` is refused on purpose: it has a hole in a wall.
-- Two files in `maps/bad` are still accepted by the current parser: `forbidden.cub` and `textures_forbidden.cub`. Both load and render, so the cases they describe are not caught yet.
 - There is no distance shading: walls keep their full texture brightness at any distance.
 - The window size is fixed at 1280x720.
 

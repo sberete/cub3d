@@ -22,7 +22,7 @@ int	process_line_before_map(t_data *cub3d, char *line)
 int	process_map_line(t_data *cub3d, char *line)
 {
 	if (!is_map_line(line))
-		return (ft_putendl_fd("Invalid line after map", 2), 1);
+		return (ft_putendl_fd("Invalid character in map", 2), 1);
 	add_map_line(cub3d, line);
 	return (0);
 }

@@ -78,6 +78,8 @@ int	parse_texture_line(t_data *cub3d, char *line)
 		return (texture_error(key, path, "Invalid texture path"));
 	if (!has_xpm_extension(path))
 		return (texture_error(key, path, "Texture must be .xpm"));
+	if (path[0] == '/' || ft_strnstr(path, "..", ft_strlen(path)))
+		return (texture_error(key, path, "Forbidden texture path"));
 	if (!ft_strcmp(key, "NO") && !cub3d->map.path.north)
 		cub3d->map.path.north = path;
 	else if (!ft_strcmp(key, "SO") && !cub3d->map.path.south)
