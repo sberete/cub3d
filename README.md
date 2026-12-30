@@ -1,41 +1,134 @@
 # cub3D
 
-A 42 school project that implements a simplified 3D game engine using raycasting, inspired by Wolfenstein 3D. Written in C with the MiniLibX graphics library, it renders a first-person view of a map described in a custom `.cub` file format.
+A small 3D engine in C, built on raycasting, in the spirit of Wolfenstein 3D. It reads a map from a `.cub` file and renders a first-person view of it: textured walls, doors you can open, a minimap, and mouse look.
+
+![cub3D walking through the works map](assets/demo.gif)
 
 ## Features
 
-The engine parses and validates `.cub` map files (textures, colors, player spawn point), renders walls using raycasting, and lets the player move and look around in real time. Interactive doors that can be opened and closed are also supported.
-
-## Map format
-
-Maps are plain text files (`.cub`) describing textures for each wall orientation, floor and ceiling colors, and the map layout itself using a grid of characters (walls, empty space, player start position and orientation).
-
-## Build
-
-```bash
-make        # builds cub3D (also clones MiniLibX automatically)
-make clean  # removes object files
-make fclean # also removes the executable and MiniLibX
-make re     # rebuilds everything
-```
-
-## Usage
-
-```bash
-./cub3D maps/good/map.cub
-```
+- Parses and validates `.cub` maps: four wall textures, floor and ceiling colors, map grid
+- Raycasting renderer using DDA, one textured column per screen pixel
+- A different texture for each wall orientation (north, south, east, west)
+- Doors (`2` in the map) that slide open and closed with an animation
+- Wall collision, mouse look, minimap in the corner
+- Every invalid input prints a message on stderr and exits with code 1
 
 ## Controls
 
-| Action | Control |
-|---|---|
-| Move | `W` `A` `S` `D` |
-| Look around | Arrow keys / mouse |
-| Open/close door | `E` |
+| Action | Key |
+| --- | --- |
+| Move forward / back | `W` / `S` |
+| Strafe left / right | `A` / `D` |
+| Turn left / right | Left / Right arrows |
+| Look around | Mouse |
+| Open or close a door | `E` |
 | Quit | `Esc` |
 
-## Constraints
+## Build
 
-- Follows the 42 Norm
-- Compiles without errors or warnings (`-Wall -Wextra -Werror`)
-- Relies on `libft` and MiniLibX as internal/graphics libraries
+Needs `gcc`, `make` and the X11 development headers:
+
+```bash
+sudo apt install libx11-dev libxext-dev
+```
+
+MiniLibX is cloned by the Makefile on the first build, so the first `make` needs network access.
+
+```bash
+make          # builds ./cub3D
+make clean    # removes object files
+make fclean   # removes objects, binary and MiniLibX
+make re       # full rebuild
+```
+
+## Run
+
+```bash
+./cub3D maps/good/works.cub
+```
+
+## Map format
+
+A `.cub` file describes textures, colors and the grid, in any order, then the map itself:
+
+```
+NO textures/wolfenstein/purple_stone.xpm
+SO textures/wolfenstein/red_brick.xpm
+WE textures/wolfenstein/grey_stone.xpm
+EA textures/wolfenstein/wood.xpm
+
+F 17,38,64
+C 218,234,235
+
+1111111111
+10S0110001
+1000110001
+1000000001
+1111111111
+```
+
+| Key | Meaning |
+| --- | --- |
+| `NO` `SO` `WE` `EA` | Path to the wall texture, must be an `.xpm` file |
+| `F` / `C` | Floor and ceiling color, as `R,G,B` between 0 and 255 |
+| `1` | Wall |
+| `0` | Empty floor |
+| `2` | Door |
+| `N` `S` `E` `W` | Player start position and facing direction, exactly one per map |
+
+What the parser rejects:
+
+- a missing or unreadable texture, or a texture that is not `.xpm`
+- a color that is missing, malformed, or outside 0 to 255
+- a map that is not closed: the parser floods the map from the player position and fails on any open edge
+- no player, more than one player, or a player on the map border
+- a map smaller than 3 by 3
+- anything other than a blank line or whitespace after the map ends
+
+## Project structure
+
+```
+cub3D
+├── includes/cub3D.h        structs and constants (window 1280x720, max 64 doors)
+├── src
+│   ├── core                startup, initialisation, cleanup, error reporting
+│   ├── parsing             .cub reading, textures, colors, map validation, doors
+│   ├── render              DDA, wall drawing, texture sampling, minimap
+│   ├── player              movement, rotation, wall and door collision
+│   ├── doors               door lookup and opening animation
+│   └── events              key, mouse and loop hooks
+├── lib/libft               string and memory helpers used everywhere
+├── maps/good               17 maps from the 42 test set
+├── maps/bad                30 maps that must be refused, one per error case
+└── textures                39 xpm textures
+```
+
+## How the renderer works
+
+For each column of the screen, a ray is cast from the player position through the camera plane. A DDA loop walks the grid until it hits a wall or a door, which gives the distance to that wall and which side was hit. The distance is corrected to remove the fisheye effect, then the column height is computed from it and the matching texture column is sampled, flipped on some sides so textures face the right way. Floor and ceiling are filled with the colors from the map.
+
+Doors are stored in a list with an `openness` value between 0 and 1. Pressing `E` next to a door starts the animation, which advances by 0.05 per frame. A door counts as a wall for both the renderer and the collision code until it is fully open.
+
+The minimap is drawn over the 3D view at 0.2 scale in the top left corner: walls in grey, doors in black, the player as a red dot.
+
+## Tests
+
+`maps/bad` holds one file per rejected case: missing or invalid texture, texture that is not xpm, duplicated texture, missing or invalid color, no player, several players, player on the border, wall hole on each side, empty map, wrong file extension, forbidden characters, and so on. Each of them exits with `Error` on stderr.
+
+## Known limitations
+
+- The parser refuses a blank line after the map grid. Five of the maps in `maps/good` (`creepy`, `dungeon`, `library`, `matrix`, `sad_face`) end with such a blank line and are therefore rejected. `maps/good/test_map_hole.cub` is refused as well, on purpose: it has a hole in a wall.
+- There is no distance shading: walls keep their full texture brightness at any distance.
+- The window size is fixed at 1280x720.
+
+## Credits
+
+- Salim Berete ([@sberete](https://github.com/sberete)): engine, parsing, rendering, player movement, doors, minimap
+- Imran Barbouch: parsing and map validation improvements, collision, minimap (commit `faacd3d`)
+
+Built as the cub3D project of the 42 curriculum, with [MiniLibX](https://github.com/42Paris/minilibx-linux).
+
+## Resources
+
+- [Raycasting tutorial by Lode Vandevenne](https://lodev.org/cgtutor/raycasting.html)
+- [MiniLibX for Linux](https://github.com/42Paris/minilibx-linux)
