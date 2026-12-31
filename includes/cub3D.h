@@ -18,8 +18,6 @@
 /* ************************************************************************** */
 
 # include "libft.h"
-# include <X11/X.h>
-# include <X11/keysym.h>
 # include <fcntl.h>
 # include <math.h>
 # include <mlx.h>
@@ -27,6 +25,36 @@
 # include <stdlib.h>
 # include <string.h>
 # include <unistd.h>
+
+/* ************************************************************************** */
+/*                            PLATFORM DEPENDENCIES                           */
+/* ************************************************************************** */
+
+# ifdef __APPLE__
+#  define KEY_ESC 53
+#  define KEY_W 13
+#  define KEY_S 1
+#  define KEY_A 0
+#  define KEY_D 2
+#  define KEY_E 14
+#  define KEY_LEFT 123
+#  define KEY_RIGHT 124
+#  define MOTION_NOTIFY 6
+#  define POINTER_MOTION_MASK (1L << 6)
+# else
+#  include <X11/X.h>
+#  include <X11/keysym.h>
+#  define KEY_ESC XK_Escape
+#  define KEY_W XK_w
+#  define KEY_S XK_s
+#  define KEY_A XK_a
+#  define KEY_D XK_d
+#  define KEY_E XK_e
+#  define KEY_LEFT XK_Left
+#  define KEY_RIGHT XK_Right
+#  define MOTION_NOTIFY MotionNotify
+#  define POINTER_MOTION_MASK PointerMotionMask
+# endif
 
 /* ************************************************************************** */
 /*                                   DEFINES                                  */

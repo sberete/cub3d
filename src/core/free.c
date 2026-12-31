@@ -45,11 +45,13 @@ void	free_all(t_data *cub3D)
 		mlx_destroy_image(cub3D->mlx.ptr, cub3D->map.texture.west.img_ptr);
 	if (cub3D->map.texture.east.img_ptr)
 		mlx_destroy_image(cub3D->mlx.ptr, cub3D->map.texture.east.img_ptr);
+# ifndef __APPLE__
 	if (cub3D->mlx.ptr)
 	{
 		mlx_destroy_display(cub3D->mlx.ptr);
 		free(cub3D->mlx.ptr);
 	}
+# endif
 	free_map(&cub3D->map);
 }
 

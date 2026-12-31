@@ -24,7 +24,7 @@ void	mlx_hookes(t_data *cub3d)
 	mlx_hook(cub3d->mlx.win, 2, 1L << 0, key_press, cub3d);
 	mlx_hook(cub3d->mlx.win, 3, 1L << 1, key_release, cub3d);
 	mlx_hook(cub3d->mlx.win, 17, 0, free_all_and_exit, cub3d);
-	mlx_hook(cub3d->mlx.win, MotionNotify, PointerMotionMask, mouse_move,
+	mlx_hook(cub3d->mlx.win, MOTION_NOTIFY, POINTER_MOTION_MASK, mouse_move,
 		cub3d);
 	mlx_loop_hook(cub3d->mlx.ptr, render_loop, cub3d);
 }

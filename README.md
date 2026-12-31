@@ -26,18 +26,36 @@ A small 3D engine in C, built on raycasting, in the spirit of Wolfenstein 3D. It
 
 ## Build
 
+### Linux
+
 Needs `gcc`, `make` and the X11 development headers:
 
 ```bash
 sudo apt install libx11-dev libxext-dev
 ```
 
-MiniLibX is cloned by the Makefile on the first build, so the first `make` needs network access.
+MiniLibX for Linux is cloned by the Makefile on the first build, so the first `make` needs network access.
+
+### macOS
+
+macOS has no X11, and 42's macOS MiniLibX is handed out on the intra rather than published on GitHub, so the Makefile does not fetch it. Download `minilibx_opengl.tgz` from the project page, then:
+
+```bash
+tar xzf minilibx_opengl.tgz
+mv minilibx_opengl_20191021 minilibx-macos
+make
+```
+
+`make` detects macOS, builds that library into `minilibx-macos/libmlx.a` and links it with `-framework OpenGL -framework AppKit`. The compiler ships with the Xcode Command Line Tools (`xcode-select --install`).
+
+The sources are portable: the key codes and the motion event are defined for both systems in `includes/cub3D.h`, the mouse-warp call (whose signature differs between the two libraries) is handled in `src/events/event_mouse.c`, and `mlx_destroy_display`, which only the Linux MiniLibX has, is compiled out on macOS.
+
+### Both
 
 ```bash
 make          # builds ./cub3D
 make clean    # removes object files
-make fclean   # removes objects, binary and MiniLibX
+make fclean   # removes objects, binary and the Linux MiniLibX clone
 make re       # full rebuild
 ```
 
